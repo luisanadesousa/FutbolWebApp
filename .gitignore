@@ -1,0 +1,11 @@
+# Programas compilados y archivos temporales de DataFlex
+*.exe
+*.dbg
+*.prn
+*.err
+*.bak
+*.log
+*.sws.lock
+# Conexión a MySQL con la contraseña guardada (no se sube)
+Data/DFConnId.ini
+*.loc
