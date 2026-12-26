@@ -8,6 +8,11 @@
 				<DDClass>
 					<className>centrenadorDataDictionary</className>
 					<classFile>centrenadorDataDictionary.dd</classFile>
+					<preferred>false</preferred>
+				</DDClass>
+				<DDClass>
+					<className>Entrenador_DataDictionary</className>
+					<classFile>entrenador.dd</classFile>
 					<preferred>true</preferred>
 				</DDClass>
 			</DDClasses>
@@ -19,6 +24,11 @@
 				<DDClass>
 					<className>cequipoDataDictionary</className>
 					<classFile>cequipoDataDictionary.dd</classFile>
+					<preferred>false</preferred>
+				</DDClass>
+				<DDClass>
+					<className>Equipo_DataDictionary</className>
+					<classFile>equipo.dd</classFile>
 					<preferred>true</preferred>
 				</DDClass>
 			</DDClasses>
@@ -30,6 +40,11 @@
 				<DDClass>
 					<className>cjugadorDataDictionary</className>
 					<classFile>cjugadorDataDictionary.dd</classFile>
+					<preferred>false</preferred>
+				</DDClass>
+				<DDClass>
+					<className>Jugador_DataDictionary</className>
+					<classFile>jugador.dd</classFile>
 					<preferred>true</preferred>
 				</DDClass>
 			</DDClasses>
@@ -41,6 +56,11 @@
 				<DDClass>
 					<className>cjugadorposicionDataDictionary</className>
 					<classFile>cjugadorposicionDataDictionary.dd</classFile>
+					<preferred>false</preferred>
+				</DDClass>
+				<DDClass>
+					<className>Jugadorposicion_DataDictionary</className>
+					<classFile>jugadorposicion.dd</classFile>
 					<preferred>true</preferred>
 				</DDClass>
 			</DDClasses>
@@ -52,6 +72,11 @@
 				<DDClass>
 					<className>cligaDataDictionary</className>
 					<classFile>cligaDataDictionary.dd</classFile>
+					<preferred>false</preferred>
+				</DDClass>
+				<DDClass>
+					<className>Liga_DataDictionary</className>
+					<classFile>liga.dd</classFile>
 					<preferred>true</preferred>
 				</DDClass>
 			</DDClasses>
@@ -63,6 +88,11 @@
 				<DDClass>
 					<className>cposicionDataDictionary</className>
 					<classFile>cposicionDataDictionary.dd</classFile>
+					<preferred>false</preferred>
+				</DDClass>
+				<DDClass>
+					<className>Posicion_DataDictionary</className>
+					<classFile>posicion.dd</classFile>
 					<preferred>true</preferred>
 				</DDClass>
 			</DDClasses>
