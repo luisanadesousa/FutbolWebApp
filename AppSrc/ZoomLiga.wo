@@ -7,13 +7,12 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
-Use cWebButton.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use ZoomEquipo.wo
 
 Use liga.dd
-
-// SelectEquipo se define mas adelante en WebApp.src. No se hace "Use SelectEquipo.wo"
-// porque crearia una referencia circular (SelectEquipo -> ZoomEquipo -> SelectLiga -> ZoomLiga).
-Register_Object oSelectEquipo
+Use equipo.dd
 
 Object oZoomLiga is a cWebView
     Set piColumnCount to 12
@@ -25,10 +24,15 @@ Object oZoomLiga is a cWebView
     Set piMaxWidth to 1024
 
     Object oliga_DD is a Liga_DataDictionary
-    End_Object
+    End_Object 
 
-    Set Main_DD to oliga_DD
-    Set Server  to oliga_DD
+    Object oequipo_DD is a Equipo_DataDictionary
+        Set DDO_Server To oliga_DD
+        Set Constrain_File To liga.File_Number
+    End_Object 
+
+    Set Main_DD To oliga_DD
+    Set Server  To oliga_DD
 
 
     Object oWebMainPanel is a cWebPanel
@@ -41,7 +45,7 @@ Object oZoomLiga is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "ID"
-        End_Object
+        End_Object 
 
         Object oligaNombre is a cWebForm
             Entry_Item liga.Nombre
@@ -49,7 +53,7 @@ Object oZoomLiga is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nombre"
-        End_Object
+        End_Object 
 
         Object oligaPais is a cWebForm
             Entry_Item liga.Pais
@@ -57,7 +61,7 @@ Object oZoomLiga is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Pais"
-        End_Object
+        End_Object 
 
         Object oligaEquipos is a cWebForm
             Entry_Item liga.Equipos
@@ -65,7 +69,7 @@ Object oZoomLiga is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Equipos"
-        End_Object
+        End_Object 
 
         Object oligaEquiposMax is a cWebForm
             Entry_Item liga.EquiposMax
@@ -73,25 +77,44 @@ Object oZoomLiga is a cWebView
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "EquiposMax"
-        End_Object
+        End_Object 
 
-        // Sprint 2 - Navegacion "from parent":
-        // Desde la ficha de la liga (padre) se abre la lista de equipos (hijos).
-        // ntNavigateForward pasa informacion a la vista invocada; como liga es padre
-        // de equipo en los DD, la navegacion es de tipo nfFromParent y SelectEquipo
-        // muestra solo los equipos de esta liga.
-        Object oVerEquiposBtn is a cWebButton
-            Set psCaption to "Ver equipos de esta liga"
-            Set piColumnSpan to 4
-            Set piColumnIndex to 0
+        Object oDetailGrid is a cWebList
+            Set Server to oequipo_DD
+            Set piOrdering to 2
+            Set pbFillHeight to True
+            Set piColumnSpan to 12
+            Set psCSSClass to "MobileList"
+            Set pbServerOnRowClick to True
+            Set piMinHeight to 200
 
-            WebRegisterPath ntNavigateForward oSelectEquipo
+            Object oequipoID is a cWebColumn
+                Entry_Item equipo.ID
+                Set psCaption to "ID"
+                Set piWidth to 133
+                Set pbSortable to False
+            End_Object 
 
-            Procedure OnClick
+            Object oequipoNombre is a cWebColumn
+                Entry_Item equipo.Nombre
+                Set psCaption to "Equipo"
+                Set piWidth to 1601
+                Set pbSortable to False
+            End_Object 
+
+            WebRegisterPath ntNavigateForward oZoomEquipo
+
+            Procedure OnRowClick String sRowId
                 Send NavigatePath
             End_Procedure
-        End_Object
-    End_Object
+
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                Move True to NavigateData.bReadOnly
+                Move True to NavigateData.bSaveBeforeNavigate
+            End_Procedure
+
+        End_Object 
+    End_Object 
 
     Object oActionGroup is a cWebMenuGroup
 
@@ -103,7 +126,7 @@ Object oZoomLiga is a cWebView
                 Send Request_Save
             End_Procedure
 
-        End_Object
+        End_Object 
 
         Object oEditBtn is a cWebMenuItem
             Set psCSSClass to "WebEditMenuItem"
@@ -113,7 +136,7 @@ Object oZoomLiga is a cWebView
                 Send SetActionButtons
             End_Procedure
 
-        End_Object
+        End_Object 
 
         Object oDeleteBtn is a cWebMenuItem
             Set psCSSClass to "WebDeleteMenuItem"
@@ -124,7 +147,7 @@ Object oZoomLiga is a cWebView
                 Send Request_Delete
             End_Procedure
 
-        End_Object
+        End_Object 
 
         Object oCancelChangesBtn is a cWebMenuItem
             Set psCSSClass to "WebIcon_Refresh"
@@ -134,8 +157,26 @@ Object oZoomLiga is a cWebView
                 Send RefreshRecord
             End_Procedure
 
-        End_Object
-    End_Object
+        End_Object 
+
+        Object oNewDetail is a cWebMenuItem
+            Set psCaption to "New Detail Item"
+            Set peActionDisplay to adMenu
+            Set pbBeginGroup to True
+
+            WebRegisterPath ntNavigateForward oZoomEquipo
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                Move True to NavigateData.bNewRecord
+                Move True to NavigateData.bSaveBeforeNavigate
+            End_Procedure
+
+        End_Object 
+    End_Object 
 
     Procedure SetActionButtons
         tWebNavigateData NavigateData
@@ -151,10 +192,7 @@ Object oZoomLiga is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
-
-        // El boton "Ver equipos" solo tiene sentido si hay una liga cargada
-        // (no al crear una liga nueva).
-        WebSet pbRender of oVerEquiposBtn to bHasRecord
+        WebSet pbRender of oNewDetail to False
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
@@ -163,6 +201,7 @@ Object oZoomLiga is a cWebView
             WebSet pbRender of oSaveBtn to True
             WebSet pbRender of oCancelChangesBtn to True
             WebSet pbRender of oDeleteBtn to bHasRecord
+            WebSet pbRender of oNewDetail to True
         End
     End_Procedure
 
@@ -198,4 +237,4 @@ Object oZoomLiga is a cWebView
 
     End_Procedure
 
-End_Object
+End_Object 
