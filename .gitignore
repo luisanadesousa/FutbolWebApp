@@ -9,3 +9,7 @@
 # Conexión a MySQL con la contraseña guardada (no se sube)
 Data/DFConnId.ini
 *.loc
+
+# Preferencias personales del Studio
+IdeSrc/*.dsk
+IdeSrc/*.mtd

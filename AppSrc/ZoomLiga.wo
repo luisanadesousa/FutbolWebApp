@@ -7,8 +7,12 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use ZoomEquipo.wo
 
 Use liga.dd
+Use equipo.dd
 
 Object oZoomLiga is a cWebView
     Set piColumnCount to 12
@@ -20,6 +24,11 @@ Object oZoomLiga is a cWebView
     Set piMaxWidth to 1024
 
     Object oliga_DD is a Liga_DataDictionary
+    End_Object 
+
+    Object oequipo_DD is a Equipo_DataDictionary
+        Set DDO_Server To oliga_DD
+        Set Constrain_File To liga.File_Number
     End_Object 
 
     Set Main_DD To oliga_DD
@@ -69,6 +78,42 @@ Object oZoomLiga is a cWebView
             Set peLabelPosition to lpTop
             Set psLabel to "EquiposMax"
         End_Object 
+
+        Object oDetailGrid is a cWebList
+            Set Server to oequipo_DD
+            Set piOrdering to 2
+            Set pbFillHeight to True
+            Set piColumnSpan to 12
+            Set psCSSClass to "MobileList"
+            Set pbServerOnRowClick to True
+            Set piMinHeight to 200
+
+            Object oequipoID is a cWebColumn
+                Entry_Item equipo.ID
+                Set psCaption to "ID"
+                Set piWidth to 133
+                Set pbSortable to False
+            End_Object 
+
+            Object oequipoNombre is a cWebColumn
+                Entry_Item equipo.Nombre
+                Set psCaption to "Equipo"
+                Set piWidth to 1601
+                Set pbSortable to False
+            End_Object 
+
+            WebRegisterPath ntNavigateForward oZoomEquipo
+
+            Procedure OnRowClick String sRowId
+                Send NavigatePath
+            End_Procedure
+
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                Move True to NavigateData.bReadOnly
+                Move True to NavigateData.bSaveBeforeNavigate
+            End_Procedure
+
+        End_Object 
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
@@ -113,6 +158,24 @@ Object oZoomLiga is a cWebView
             End_Procedure
 
         End_Object 
+
+        Object oNewDetail is a cWebMenuItem
+            Set psCaption to "New Detail Item"
+            Set peActionDisplay to adMenu
+            Set pbBeginGroup to True
+
+            WebRegisterPath ntNavigateForward oZoomEquipo
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+
+            Procedure OnGetNavigateForwardData tWebNavigateData ByRef NavigateData Handle hoToView
+                Move True to NavigateData.bNewRecord
+                Move True to NavigateData.bSaveBeforeNavigate
+            End_Procedure
+
+        End_Object 
     End_Object 
 
     Procedure SetActionButtons
@@ -129,6 +192,7 @@ Object oZoomLiga is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oNewDetail to False
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
@@ -137,6 +201,7 @@ Object oZoomLiga is a cWebView
             WebSet pbRender of oSaveBtn to True
             WebSet pbRender of oCancelChangesBtn to True
             WebSet pbRender of oDeleteBtn to bHasRecord
+            WebSet pbRender of oNewDetail to True
         End
     End_Procedure
 
