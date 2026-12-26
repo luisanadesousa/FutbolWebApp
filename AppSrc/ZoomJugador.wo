@@ -7,7 +7,9 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg
 Use SelectEquipo.wo
+Use SelectPosicion.wo
 
 Use liga.dd
 Use equipo.dd
@@ -26,15 +28,15 @@ Object oZoomJugador is a cWebView
     End_Object 
 
     Object oequipo_DD is a Equipo_DataDictionary
-        Set DDO_Server To oliga_DD
+        Set DDO_Server to oliga_DD
     End_Object 
 
     Object ojugador_DD is a Jugador_DataDictionary
-        Set DDO_Server To oequipo_DD
+        Set DDO_Server to oequipo_DD
     End_Object 
 
-    Set Main_DD To ojugador_DD
-    Set Server  To ojugador_DD
+    Set Main_DD to ojugador_DD
+    Set Server  to ojugador_DD
 
 
     Object oWebMainPanel is a cWebPanel
@@ -87,6 +89,24 @@ Object oZoomJugador is a cWebView
                 Send NavigatePath
             End_Procedure
         End_Object 
+
+        // Sprint 2 - Navegacion "undefined":
+        // Boton que lleva desde un jugador a la lista de posiciones.
+        // Jugador y posicion NO tienen relacion directa en los DD (solo se
+        // relacionan a traves de la tabla intermedia jugadorposicion), por lo que
+        // la navegacion es de tipo nfUndefined: no se filtra ni se intercambia
+        // informacion, y SelectPosicion muestra todas las posiciones.
+        Object oVerPosicionesBtn is a cWebButton
+            Set psCaption to "Ver posiciones"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+
+            WebRegisterPath ntNavigateForward oSelectPosicion
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+        End_Object
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
@@ -147,6 +167,9 @@ Object oZoomJugador is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+
+        // El boton "Ver posiciones" solo se muestra si hay un jugador cargado
+        WebSet pbRender of oVerPosicionesBtn to bHasRecord
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
