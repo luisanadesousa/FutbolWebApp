@@ -1,4 +1,6 @@
 ﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\ZoomLiga.wo
+// Sprint 3 - Mejora visual: textos de botones y columnas en español,
+// cabeceras visibles en las listas y etiquetas corregidas.
 // Liga
 //
 
@@ -60,7 +62,7 @@ Object oZoomLiga is a cWebView
             Set piColumnSpan to 8
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
-            Set psLabel to "Pais"
+            Set psLabel to "País"
         End_Object 
 
         Object oligaEquipos is a cWebForm
@@ -76,7 +78,7 @@ Object oZoomLiga is a cWebView
             Set piColumnSpan to 2
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
-            Set psLabel to "EquiposMax"
+            Set psLabel to "Máx. equipos"
         End_Object 
 
         Object oDetailGrid is a cWebList
@@ -120,7 +122,7 @@ Object oZoomLiga is a cWebView
 
         Object oSaveBtn is a cWebMenuItem
             Set psCSSClass to "WebSaveMenuItem"
-            Set psCaption to "Save"
+            Set psCaption to "Guardar"
 
             Procedure OnClick
                 Send Request_Save
@@ -130,7 +132,7 @@ Object oZoomLiga is a cWebView
 
         Object oEditBtn is a cWebMenuItem
             Set psCSSClass to "WebEditMenuItem"
-            Set psCaption to "Edit"
+            Set psCaption to "Editar"
             Procedure OnClick
                 Send ChangeEditMode True
                 Send SetActionButtons
@@ -140,7 +142,7 @@ Object oZoomLiga is a cWebView
 
         Object oDeleteBtn is a cWebMenuItem
             Set psCSSClass to "WebDeleteMenuItem"
-            Set psCaption to "Delete"
+            Set psCaption to "Borrar"
             Set peActionDisplay to adMenu
 
             Procedure OnClick
@@ -151,7 +153,7 @@ Object oZoomLiga is a cWebView
 
         Object oCancelChangesBtn is a cWebMenuItem
             Set psCSSClass to "WebIcon_Refresh"
-            Set psCaption to "Clear Changes"
+            Set psCaption to "Descartar cambios"
             Set peActionDisplay to adMenu
             Procedure OnClick
                 Send RefreshRecord
@@ -160,7 +162,7 @@ Object oZoomLiga is a cWebView
         End_Object 
 
         Object oNewDetail is a cWebMenuItem
-            Set psCaption to "New Detail Item"
+            Set psCaption to "Nuevo equipo"
             Set peActionDisplay to adMenu
             Set pbBeginGroup to True
 

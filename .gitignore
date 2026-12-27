@@ -13,3 +13,7 @@ Data/DFConnId.ini
 # Preferencias personales del Studio
 IdeSrc/*.dsk
 IdeSrc/*.mtd
+
+# Caches que genera DataFlex al compilar
+*.cch
+*.dep
