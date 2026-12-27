@@ -1,4 +1,9 @@
-﻿Use cWebView.pkg
+﻿// Sprint 3 - Mejora visual: Dashboard con estilo de futbol
+// (cesped verde, lineas blancas y un balon en la cabecera).
+// Los colores y estilos estan en AppHtml\CssStyle\application.css
+// y la imagen del balon en AppHtml\Images\balon.svg.
+
+Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebForm.pkg
 Use cWebButton.pkg
@@ -24,47 +29,42 @@ Object oDashboard is a cWebView
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     // Dashboard de FutbolWebApp
     //
-    // Cada tarjeta (tile) abre la vista Select de una tabla:
-    // Ligas, Equipos, Jugadores, Entrenadores y Posiciones.
-    // No se asigna Server a ningun DDO para no afectar a las restricciones
-    // de la vista a la que se navega (estilo drill-down).
+    // Cabecera con el balon y el nombre del usuario conectado, y debajo
+    // una tarjeta (tile) por tabla: Ligas, Equipos, Jugadores,
+    // Entrenadores y Posiciones. Cada tarjeta abre su vista Select.
     // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
     Set piMaxWidth to 1024
 
-    Set psCaption to "Dashboard"
+    Set psCaption to "Inicio"
     Set peViewType to vtUndefined
     Set pbShowCaption to False
-    Set psCSSClass to "Dashboard"
+    Set psCSSClass to "Dashboard DashboardFutbol"
 
     Object oWebMainPanel is a cWebPanel
-        Set piColumnCount to 24
-
-        // - - - - - - - - - - - - - - -
-        // Main Panel's Responsive Rules
-        // - - - - - - - - - - - - - - -
-        WebSetResponsive piColumnCount rmMobile to 1
-        WebSetResponsive piColumnCount rmTabletPortrait to 16
+        Set piColumnCount to 12
 
         Object oTiles_grp is a cWebGroup
-            Set piColumnSpan to 8
+            Set piColumnSpan to 12
             Set pbShowBorder to False
             Set pbShowCaption to False
             Set piColumnCount to 12
 
             Set psCSSClass to "TilesGroup"
 
-            // Tarjeta de bienvenida con el nombre del usuario conectado
+            // Cabecera: balon + bienvenida con el nombre del usuario
             Object oWelcomeTile is a cWebHtmlBox
-                Set piColumnSpan to 6
-                Set psCSSClass to "Tile Light"
-                Set psHtml to '<div Class="WebCon_Sizer"><div class="Tile_Title">Bienvenido/a</div><div Class="Tile_Subtitle">--</div></div>'
+                Set piColumnSpan to 12
+                Set psCSSClass to "Tile TileCabecera"
+                Set psHtml to '<div class="WebCon_Sizer"><img class="Balon" src="Images/balon.svg" alt="Balon"><div class="Cabecera_Texto"><div class="Tile_Title">FutbolWebApp</div><div class="Tile_Subtitle">Bienvenido/a</div></div></div>'
 
                 Procedure OnLoad
                     Send UpdateHTML ('<div class="WebCon_Sizer">' + ;
-                                     '<div class="Tile_Title">Bienvenido/a</div>' +;
-                                     '<div class="Tile_Subtitle">' - htmlEncode(psUserName(SessionManager(Self))) - '</div>' +;
-                                     '</div>')
+                                     '<img class="Balon" src="Images/balon.svg" alt="Balon">' + ;
+                                     '<div class="Cabecera_Texto">' + ;
+                                     '<div class="Tile_Title">FutbolWebApp</div>' + ;
+                                     '<div class="Tile_Subtitle">Bienvenido/a, ' + htmlEncode(psUserName(SessionManager(Self))) + '</div>' + ;
+                                     '</div></div>')
                 End_Procedure
 
             End_Object
@@ -72,10 +72,10 @@ Object oDashboard is a cWebView
             // Tarjeta: Ligas
             Object oLigaTile is a cWebHtmlBox
                 Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set piColumnIndex to 6
-                Set psCSSClass to "Tile LightAlternate"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Ligas</div><div class="Tile_Subtitle">Ver ligas</div></div>'
+                Set piColumnSpan to 4
+                Set piColumnIndex to 0
+                Set psCSSClass to "Tile TileCesped"
+                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Icono">&#127942;</div><div class="Tile_Title">Ligas</div><div class="Tile_Subtitle">Competiciones y países</div></div>'
 
                 WebRegisterPath ntNavigateForwardCustom oSelectLiga
 
@@ -88,9 +88,10 @@ Object oDashboard is a cWebView
             // Tarjeta: Equipos
             Object oEquipoTile is a cWebHtmlBox
                 Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set psCSSClass to "Tile Dark"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Equipos</div><div class="Tile_Subtitle">Ver equipos</div></div>'
+                Set piColumnSpan to 4
+                Set piColumnIndex to 4
+                Set psCSSClass to "Tile TileCespedOscuro"
+                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Icono">&#128085;</div><div class="Tile_Title">Equipos</div><div class="Tile_Subtitle">Clubes de cada liga</div></div>'
 
                 WebRegisterPath ntNavigateForwardCustom oSelectEquipo
 
@@ -103,10 +104,10 @@ Object oDashboard is a cWebView
             // Tarjeta: Jugadores
             Object oJugadorTile is a cWebHtmlBox
                 Set pbServerOnClick to True
-                Set piColumnSpan to 6
-                Set piColumnIndex to 6
-                Set psCSSClass to "Tile DarkAlternate"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Jugadores</div><div class="Tile_Subtitle">Ver jugadores</div></div>'
+                Set piColumnSpan to 4
+                Set piColumnIndex to 8
+                Set psCSSClass to "Tile TileCesped"
+                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Icono">&#127939;</div><div class="Tile_Title">Jugadores</div><div class="Tile_Subtitle">Plantillas y fichas</div></div>'
 
                 WebRegisterPath ntNavigateForwardCustom oSelectJugador
 
@@ -120,8 +121,9 @@ Object oDashboard is a cWebView
             Object oEntrenadorTile is a cWebHtmlBox
                 Set pbServerOnClick to True
                 Set piColumnSpan to 6
-                Set psCSSClass to "Tile Light"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Entrenadores</div><div class="Tile_Subtitle">Ver entrenadores</div></div>'
+                Set piColumnIndex to 0
+                Set psCSSClass to "Tile TileCespedOscuro"
+                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Icono">&#128203;</div><div class="Tile_Title">Entrenadores</div><div class="Tile_Subtitle">Banquillo de cada equipo</div></div>'
 
                 WebRegisterPath ntNavigateForwardCustom oSelectEntrenador
 
@@ -136,8 +138,8 @@ Object oDashboard is a cWebView
                 Set pbServerOnClick to True
                 Set piColumnSpan to 6
                 Set piColumnIndex to 6
-                Set psCSSClass to "Tile LightAlternate"
-                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div Class="Tile_Title">Posiciones</div><div class="Tile_Subtitle">Ver posiciones</div></div>'
+                Set psCSSClass to "Tile TileCesped"
+                Set psHtml to '<div class="WebCon_Sizer" data-ServerOnClick="openview"><div class="Tile_Icono">&#129349;</div><div class="Tile_Title">Posiciones</div><div class="Tile_Subtitle">Portero, defensa, medio y delantero</div></div>'
 
                 WebRegisterPath ntNavigateForwardCustom oSelectPosicion
 
@@ -149,9 +151,5 @@ Object oDashboard is a cWebView
         End_Object
 
     End_Object
-
-    Procedure OnBeforeShow
-        // Cada vez que se muestra la vista se podria actualizar informacion aqui.
-    End_Procedure
 
 End_Object
