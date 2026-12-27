@@ -132,3 +132,42 @@
     from { transform: rotate(0deg); }
     to   { transform: rotate(360deg); }
 }
+
+
+/* ==========================================================
+   Sprint 3 - Mejora visual: barras superiores en verde
+   (a juego con el Dashboard). Se aplica a todas las vistas.
+   ========================================================== */
+
+/* Barra principal (menu y titulo de la vista) */
+.WebPanel.HeaderPanel,
+.WebPanel.HeaderPanel > .WebCon_Sizer > .WebCon_Main {
+    background-color: #1f6b2c !important;
+}
+
+/* Cajas interiores de la barra principal: transparentes para que se vea el verde */
+.WebPanel.HeaderPanel > .WebCon_Sizer > .WebCon_Main .WebContainer,
+.WebPanel.HeaderPanel > .WebCon_Sizer > .WebCon_Main .WebCon_Content {
+    background-color: transparent !important;
+}
+
+/* Barra de migas de pan (la segunda, con "Inicio" en pequeño) */
+[data-dfobj="oHeaderPanel.oBreadcrumbPanel"] {
+    background-color: #145a22 !important;
+    border-bottom: 3px solid #ffffff !important;
+}
+
+[data-dfobj="oHeaderPanel.oBreadcrumbPanel"] * {
+    background-color: transparent !important;
+}
+
+/* Texto de las barras en blanco */
+.WebPanel.HeaderPanel,
+.WebPanel.HeaderPanel * {
+    color: #ffffff !important;
+}
+
+/* Icono del menu (tres rayas) en blanco */
+[data-dfobj="oHeaderPanel.oMenuPanel.oMenuButton"] {
+    filter: brightness(0) invert(1);
+}
