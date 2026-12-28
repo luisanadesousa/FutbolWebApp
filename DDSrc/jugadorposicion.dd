@@ -18,6 +18,14 @@ Class Jugadorposicion_DataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 4 - Construccion de la clase
+
+        // Clave primaria protegida: una vez guardado el registro, su ID no se puede cambiar
+        Set Key_Field_State Field jugadorposicion.ID to True
+
+        // JugadorID y PosicionID son claves foraneas NOT NULL: DataFlex ya obliga
+        // a tener jugador y posicion porque no hay ParentNullAllowed
+
     End_Procedure
 
 End_Class

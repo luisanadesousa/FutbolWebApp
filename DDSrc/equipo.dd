@@ -21,6 +21,19 @@ Class Equipo_DataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 4 - Construccion de la clase
+
+        // Clave primaria protegida: una vez guardado el registro, su ID no se puede cambiar
+        Set Key_Field_State Field equipo.ID to True
+
+        // Nombre y apellido: no se pueden modificar una vez guardados
+        // NOPUT, NOENTER y DISPLAYONLY tambien bloquean el campo al crear un registro
+        // nuevo; SKIPFOUND solo lo bloquea cuando el registro ya existe
+        Set Field_Option Field equipo.Nombre DD_SKIPFOUND to True
+
+        // Campos obligatorios: son NOT NULL en la base de datos
+        Set Field_Option Field equipo.Nombre DD_REQUIRED to True
+
     End_Procedure
 
 End_Class
