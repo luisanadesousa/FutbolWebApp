@@ -1,4 +1,5 @@
 ﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\ZoomJugador.wo
+// Sprint 4 - Validacion: nacionalidad con lista desplegable (CodeMast).
 // Sprint 3 - Mejora visual: textos de botones y columnas en español,
 // cabeceras visibles en las listas y etiquetas corregidas.
 // Jugador
@@ -9,6 +10,7 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 Use cWebButton.pkg
 Use SelectEquipo.wo
 Use SelectPosicion.wo
@@ -69,7 +71,9 @@ Object oZoomJugador is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object ojugadorNacionalidad is a cWebForm
+        // Sprint 4 - Validacion: lista desplegable en lugar de campo de texto.
+        // Se rellena sola con la tabla de validacion NACION definida en jugador.dd
+        Object ojugadorNacionalidad is a cWebCombo
             Entry_Item jugador.Nacionalidad
             Set piColumnSpan to 8
             Set piColumnIndex to 0

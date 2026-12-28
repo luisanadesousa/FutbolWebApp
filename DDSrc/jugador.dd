@@ -1,8 +1,17 @@
 ﻿Use DataDict.pkg
 
 Open jugador
+Open CodeMast
 Open jugadorposicion
 Open equipo
+
+// Sprint 4 - Validacion: tabla de validacion de nacionalidades.
+// Lee de CodeMast los valores de tipo NACION (codigo corto + nombre completo).
+// Allow_Blank_State permite dejar la nacionalidad vacia, igual que en MySQL.
+Object Jugador_Nacionalidad_VT is a CodeValidationTable
+    Set Type_Value to "NACION"
+    Set Allow_Blank_State to True
+End_Object
 
 Class Jugador_DataDictionary is a DataDictionary
     
@@ -26,17 +35,43 @@ Class Jugador_DataDictionary is a DataDictionary
         // Clave primaria protegida: una vez guardado el registro, su ID no se puede cambiar
         Set Key_Field_State Field jugador.ID to True
 
-        // Nombre y apellido: no se pueden modificar una vez guardados
+        // Nombre y apellido: se pueden escribir al crear, pero no modificar despues.
         // NOPUT, NOENTER y DISPLAYONLY tambien bloquean el campo al crear un registro
         // nuevo; SKIPFOUND solo lo bloquea cuando el registro ya existe
         Set Field_Option Field jugador.Nombre DD_SKIPFOUND to True
         Set Field_Option Field jugador.Apellido DD_SKIPFOUND to True
+
+        // La nacionalidad solo puede tomar valores de la lista NACION
+        Set Field_Value_Table Field jugador.Nacionalidad to Jugador_Nacionalidad_VT
 
         // Campos obligatorios: son NOT NULL en la base de datos
         Set Field_Option Field jugador.Nombre DD_REQUIRED to True
         Set Field_Option Field jugador.Apellido DD_REQUIRED to True
 
     End_Procedure
+
+    // Sprint 4 - Construccion de la clase: control de seguridad al guardar.
+    // Ademas de SKIPFOUND, se comprueba al guardar: si el registro ya existia y se ha
+    // cambiado el nombre o el apellido, se cancela el guardado con un mensaje.
+    // Asi el dato queda protegido aunque la pantalla llegue a dejar escribir en el campo.
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+        Boolean bCambioNombre bCambioApellido
+
+        Forward Get Validate_Save to iRetVal
+        If (iRetVal <> 0) Function_Return iRetVal
+
+        If (HasRecord(Self)) Begin
+            Get Field_Changed_State Field jugador.Nombre to bCambioNombre
+            Get Field_Changed_State Field jugador.Apellido to bCambioApellido
+            If (bCambioNombre or bCambioApellido) Begin
+                Error DFERR_OPERATOR "El nombre y el apellido no se pueden modificar una vez guardado."
+                Function_Return 1
+            End
+        End
+
+        Function_Return 0
+    End_Function
 
     // Sprint 4 - Null
     // Si el jugador no tiene equipo, DataFlex guarda un 0 en EquipoID, y MySQL lo
