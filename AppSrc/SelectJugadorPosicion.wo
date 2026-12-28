@@ -1,0 +1,226 @@
+﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\SelectJugadorPosicion.wo
+// Sprint 5 - JugadorPosicion: posiciones de un jugador
+//
+// Se llega desde el boton "Editar posiciones" de ZoomJugador. Como jugador es el
+// padre de jugadorposicion, la navegacion es "desde el padre" (nfFromParent): el
+// jugador de ZoomJugador se carga aqui en ojugador_DD y la lista de sus posiciones
+// queda filtrada por el Constrain_File.
+//
+// - Izquierda: todas las posiciones (DDO propio, oposicionTodas_DD, sin relacion
+//   con el jugador, para que la lista muestre siempre todas).
+// - Derecha: solo las posiciones del jugador (tabla intermedia jugadorposicion).
+// - "Anadir": crea una fila en jugadorposicion con el jugador y la posicion elegida.
+// - "Quitar": borra la fila de jugadorposicion seleccionada.
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebForm.pkg
+Use cWebButton.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+
+Use liga.dd
+Use equipo.dd
+Use jugador.dd
+Use posicion.dd
+Use jugadorposicion.dd
+
+Object oSelectJugadorPosicion is a cWebView
+    Set psCaption to "Posiciones del jugador"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtUndefined
+    Set piColumnCount to 12
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+
+    // Estructura de DDOs: liga -> equipo -> jugador -> jugadorposicion <- posicion
+    Object oliga_DD is a Liga_DataDictionary
+    End_Object
+
+    Object oequipo_DD is a Equipo_DataDictionary
+        Set DDO_Server to oliga_DD
+    End_Object
+
+    Object ojugador_DD is a Jugador_DataDictionary
+        Set DDO_Server to oequipo_DD
+    End_Object
+
+    Object oposicion_DD is a Posicion_DataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a Jugadorposicion_DataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        // Solo las filas del jugador cargado en ojugador_DD (relates-to constraint)
+        Set Constrain_File to jugador.File_Number
+    End_Object
+
+    // DDO aparte para la lista de todas las posiciones: no esta unido a la
+    // estructura, asi que moverse por esa lista no cambia nada del jugador
+    Object oposicionTodas_DD is a Posicion_DataDictionary
+    End_Object
+
+    Set Main_DD to ojugadorposicion_DD
+    Set Server  to ojugadorposicion_DD
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        // Jugador al que se le editan las posiciones (solo lectura)
+        Object ojugadorNombre is a cWebForm
+            Entry_Item jugador.Nombre
+            Set Server to ojugador_DD
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set peLabelPosition to lpTop
+            Set psLabel to "Jugador"
+            Set pbReadOnly to True
+        End_Object
+
+        Object ojugadorApellido is a cWebForm
+            Entry_Item jugador.Apellido
+            Set Server to ojugador_DD
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set peLabelPosition to lpTop
+            Set psLabel to "Apellido"
+            Set pbReadOnly to True
+        End_Object
+
+        // - - - Izquierda: todas las posiciones - - -
+        Object oTodasGrp is a cWebGroup
+            Set psCaption to "Todas las posiciones"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set piColumnCount to 12
+
+            Object oTodasList is a cWebList
+                Set Server to oposicionTodas_DD
+                Set piColumnSpan to 12
+                Set piHeight to 260
+                Set pbShowHeader to True
+
+                Object oTodasNombre is a cWebColumn
+                    Entry_Item posicion.Nombre
+                    Set psCaption to "Posición"
+                    Set piWidth to 300
+                End_Object
+            End_Object
+
+            Object oAnadirBtn is a cWebButton
+                Set psCaption to "Añadir al jugador"
+                Set piColumnSpan to 12
+
+                Procedure OnClick
+                    Send AnadirPosicion
+                End_Procedure
+            End_Object
+        End_Object
+
+        // - - - Derecha: posiciones del jugador - - -
+        Object oJugadorGrp is a cWebGroup
+            Set psCaption to "Posiciones del jugador"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set piColumnCount to 12
+
+            Object oJugadorList is a cWebList
+                Set Server to ojugadorposicion_DD
+                Set piColumnSpan to 12
+                Set piHeight to 260
+                Set pbShowHeader to True
+
+                Object oJPNombre is a cWebColumn
+                    Entry_Item posicion.Nombre
+                    Set psCaption to "Posición"
+                    Set piWidth to 300
+                End_Object
+            End_Object
+
+            Object oQuitarBtn is a cWebButton
+                Set psCaption to "Quitar al jugador"
+                Set piColumnSpan to 12
+
+                // Se ejecuta al responder a la confirmacion (va antes de OnClick
+                // porque RefProc necesita que el procedimiento ya este declarado)
+                Procedure ConfirmarQuitar Integer eConfirmation
+                    If (eConfirmation = cmYes) Begin
+                        Send Request_Delete of ojugadorposicion_DD
+                        Send RefreshListFromDD of oJugadorList
+                    End
+                End_Procedure
+
+                WebPublishProcedure ConfirmarQuitar
+
+                Procedure OnClick
+                    Boolean bHasRecord
+                    Get HasRecord of ojugadorposicion_DD to bHasRecord
+                    If (not(bHasRecord)) Begin
+                        Send ShowInfoBox "Selecciona primero una posición del jugador." "Quitar"
+                        Procedure_Return
+                    End
+                    Send ShowYesNo (Self) (RefProc(ConfirmarQuitar)) "¿Quitar esta posición al jugador?" "Quitar"
+                End_Procedure
+            End_Object
+        End_Object
+    End_Object
+
+    // Devuelve True si el jugador ya tiene la posicion iPos.
+    // Recorre las filas de jugadorposicion del jugador (el DDO esta filtrado
+    // por el Constrain_File) y compara la PosicionID de cada una.
+    Function JugadorTienePosicion Integer iPos Returns Boolean
+        Send Find of ojugadorposicion_DD FIRST_RECORD 1
+        While (Found)
+            If (jugadorposicion.PosicionID = iPos) Function_Return True
+            Send Find of ojugadorposicion_DD NEXT_RECORD 1
+        Loop
+        Function_Return False
+    End_Function
+
+    // Crea una fila nueva en jugadorposicion: no se escriben los ID a mano,
+    // se cargan el jugador y la posicion en sus DDOs y, al guardar, el attach
+    // copia sus ID en JugadorID y PosicionID (como en el boton Despedir).
+    Procedure AnadirPosicion
+        Boolean bHayPosicion bHayJugador
+        Integer iPos
+        RowID riJugador riPosicion
+
+        Get HasRecord of oposicionTodas_DD to bHayPosicion
+        If (not(bHayPosicion)) Begin
+            Send ShowInfoBox "Selecciona primero una posición de la lista de la izquierda." "Anadir"
+            Procedure_Return
+        End
+
+        Get HasRecord of ojugador_DD to bHayJugador
+        If (not(bHayJugador)) Begin
+            Send ShowInfoBox "No hay ningún jugador cargado." "Anadir"
+            Procedure_Return
+        End
+
+        Get Field_Current_Value of oposicionTodas_DD Field posicion.ID to iPos
+        Get CurrentRowId of oposicionTodas_DD to riPosicion
+        Get CurrentRowId of ojugador_DD to riJugador
+
+        If (JugadorTienePosicion(Self, iPos)) Begin
+            Send ShowInfoBox "El jugador ya tiene esa posición." "Anadir"
+            Procedure_Return
+        End
+
+        // Registro nuevo de jugadorposicion con el jugador y la posicion elegidos
+        Send Clear of ojugadorposicion_DD
+        Send FindByRowId of ojugador_DD jugador.File_Number riJugador
+        Send FindByRowId of oposicion_DD posicion.File_Number riPosicion
+        Send Request_Save of ojugadorposicion_DD
+
+        Send RefreshListFromDD of oJugadorList
+    End_Procedure
+
+    // Al entrar en la vista se cargan las dos listas. La de todas las posiciones
+    // usa un DDO que no es el principal de la vista, y por eso no se carga sola.
+    Procedure OnNavigateForward tWebNavigateData NavigateData Integer hoInvokingView Integer hoInvokingObject
+        Send RefreshListFromDD of oTodasList
+        Send RefreshListFromDD of oJugadorList
+    End_Procedure
+
+End_Object
