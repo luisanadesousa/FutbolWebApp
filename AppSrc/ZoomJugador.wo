@@ -1,4 +1,6 @@
 ﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\ZoomJugador.wo
+// Sprint 5 - JugadorPosicion: boton Editar posiciones y lista de posiciones.
+// Sprint 4 - Validacion: nacionalidad con lista desplegable (CodeMast).
 // Sprint 3 - Mejora visual: textos de botones y columnas en español,
 // cabeceras visibles en las listas y etiquetas corregidas.
 // Jugador
@@ -9,13 +11,19 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
 Use cWebButton.pkg
 Use SelectEquipo.wo
 Use SelectPosicion.wo
+Use SelectJugadorPosicion.wo
+Use cWebList.pkg
+Use cWebColumn.pkg
 
 Use liga.dd
 Use equipo.dd
 Use jugador.dd
+Use posicion.dd
+Use jugadorposicion.dd
 
 Object oZoomJugador is a cWebView
     Set piColumnCount to 12
@@ -36,6 +44,17 @@ Object oZoomJugador is a cWebView
     Object ojugador_DD is a Jugador_DataDictionary
         Set DDO_Server to oequipo_DD
     End_Object 
+
+    // Sprint 5: DDOs para la lista de posiciones del jugador
+    Object oposicion_DD is a Posicion_DataDictionary
+    End_Object
+
+    Object ojugadorposicion_DD is a Jugadorposicion_DataDictionary
+        Set DDO_Server to ojugador_DD
+        Set DDO_Server to oposicion_DD
+        // Solo las posiciones del jugador que se esta viendo
+        Set Constrain_File to jugador.File_Number
+    End_Object
 
     Set Main_DD to ojugador_DD
     Set Server  to ojugador_DD
@@ -69,7 +88,9 @@ Object oZoomJugador is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object ojugadorNacionalidad is a cWebForm
+        // Sprint 4 - Validacion: lista desplegable en lugar de campo de texto.
+        // Se rellena sola con la tabla de validacion NACION definida en jugador.dd
+        Object ojugadorNacionalidad is a cWebCombo
             Entry_Item jugador.Nacionalidad
             Set piColumnSpan to 8
             Set piColumnIndex to 0
@@ -92,22 +113,36 @@ Object oZoomJugador is a cWebView
             End_Procedure
         End_Object 
 
-        // Sprint 2 - Navegacion "undefined":
-        // Boton que lleva desde un jugador a la lista de posiciones.
-        // Jugador y posicion NO tienen relacion directa en los DD (solo se
-        // relacionan a traves de la tabla intermedia jugadorposicion), por lo que
-        // la navegacion es de tipo nfUndefined: no se filtra ni se intercambia
-        // informacion, y SelectPosicion muestra todas las posiciones.
-        Object oVerPosicionesBtn is a cWebButton
-            Set psCaption to "Ver posiciones"
+        // Sprint 5 - Boton "Editar posiciones": navega a SelectJugadorPosicion.
+        // Jugador es el padre de jugadorposicion, asi que es una navegacion desde
+        // el padre (nfFromParent): el jugador se pasa a la otra vista.
+        // (Sustituye al boton "Ver posiciones" del sprint 2.)
+        Object oEditarPosicionesBtn is a cWebButton
+            Set psCaption to "Editar posiciones"
             Set piColumnSpan to 4
             Set piColumnIndex to 0
 
-            WebRegisterPath ntNavigateForward oSelectPosicion
+            WebRegisterPath ntNavigateForward oSelectJugadorPosicion
 
             Procedure OnClick
                 Send NavigatePath
             End_Procedure
+        End_Object
+
+        // Sprint 5 - Lista con las posiciones de este jugador (solo para ver;
+        // se editan con el boton de arriba)
+        Object oPosicionesList is a cWebList
+            Set Server to ojugadorposicion_DD
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set piHeight to 160
+            Set pbShowHeader to True
+
+            Object oPosicionNombre is a cWebColumn
+                Entry_Item posicion.Nombre
+                Set psCaption to "Posiciones del jugador"
+                Set piWidth to 300
+            End_Object
         End_Object
     End_Object 
 
@@ -170,8 +205,9 @@ Object oZoomJugador is a cWebView
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
 
-        // El boton "Ver posiciones" solo se muestra si hay un jugador cargado
-        WebSet pbRender of oVerPosicionesBtn to bHasRecord
+        // "Editar posiciones" y la lista solo se muestran si hay un jugador cargado
+        WebSet pbRender of oEditarPosicionesBtn to bHasRecord
+        WebSet pbRender of oPosicionesList to bHasRecord
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True

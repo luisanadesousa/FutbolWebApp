@@ -16,6 +16,45 @@ Class Liga_DataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 4 - Construccion de la clase
+
+        // Clave primaria protegida: una vez guardado el registro, su ID no se puede cambiar
+        Set Key_Field_State Field liga.ID to True
+
+        // Nombre: se pueden escribir al crear, pero no modificar despues.
+        // NOPUT, NOENTER y DISPLAYONLY tambien bloquean el campo al crear un registro
+        // nuevo; SKIPFOUND solo lo bloquea cuando el registro ya existe
+        Set Field_Option Field liga.Nombre DD_SKIPFOUND to True
+
+        // Campos obligatorios: son NOT NULL en la base de datos
+        Set Field_Option Field liga.Nombre DD_REQUIRED to True
+        Set Field_Option Field liga.Pais DD_REQUIRED to True
+        Set Field_Option Field liga.EquiposMax DD_REQUIRED to True
+        // Equipos no se marca como obligatorio: vale 0 por defecto y DataFlex
+        // trata el 0 de un campo numerico como vacio
+
     End_Procedure
+
+    // Sprint 4 - Construccion de la clase: control de seguridad al guardar.
+    // Ademas de SKIPFOUND, se comprueba al guardar: si el registro ya existia y se ha
+    // cambiado el nombre, se cancela el guardado con un mensaje.
+    // Asi el dato queda protegido aunque la pantalla llegue a dejar escribir en el campo.
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+        Boolean bCambioNombre
+
+        Forward Get Validate_Save to iRetVal
+        If (iRetVal <> 0) Function_Return iRetVal
+
+        If (HasRecord(Self)) Begin
+            Get Field_Changed_State Field liga.Nombre to bCambioNombre
+            If (bCambioNombre) Begin
+                Error DFERR_OPERATOR "El nombre no se puede modificar una vez guardado."
+                Function_Return 1
+            End
+        End
+
+        Function_Return 0
+    End_Function
 
 End_Class

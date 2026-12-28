@@ -1,6 +1,8 @@
 ﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\ZoomEntrenador.wo
+// Sprint 4 - Validacion: nacionalidad con lista desplegable (CodeMast).
 // Sprint 3 - Mejora visual: textos de botones y columnas en español,
 // cabeceras visibles en las listas y etiquetas corregidas.
+// Sprint 4 - Null: boton Despedir para dejar al entrenador sin equipo.
 // Entrenador
 //
 
@@ -9,6 +11,8 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
+Use cWebButton.pkg
 Use SelectEquipo.wo
 
 Use liga.dd
@@ -67,7 +71,9 @@ Object oZoomEntrenador is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object oentrenadorNacionalidad is a cWebForm
+        // Sprint 4 - Validacion: lista desplegable en lugar de campo de texto.
+        // Se rellena sola con la tabla de validacion NACION definida en entrenador.dd
+        Object oentrenadorNacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set piColumnSpan to 8
             Set piColumnIndex to 0
@@ -89,6 +95,34 @@ Object oZoomEntrenador is a cWebView
                 Send NavigatePath
             End_Procedure
         End_Object 
+
+        // Sprint 4 - Null: boton "Despedir"
+        // Deja al entrenador sin equipo (EquipoID a NULL). No se escribe el NULL
+        // a mano: se vacia el DDO del equipo y, al guardar, el attach copia en la
+        // clave foranea del entrenador el ID del padre, que ahora esta vacio.
+        // Funciona porque entrenador.dd tiene ParentNullAllowed para equipo.
+        Object oDespedirBtn is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+
+            // Se ejecuta cuando el usuario responde a la pregunta de confirmacion.
+            // Tiene que ir ANTES de OnClick: RefProc solo acepta procedimientos
+            // que ya se han declarado mas arriba en el codigo.
+            Procedure ConfirmarDespedir Integer eConfirmation
+                If (eConfirmation = cmYes) Begin
+                    Send Clear of oequipo_DD
+                    Send Request_Save of oentrenador_DD
+                End
+            End_Procedure
+
+            WebPublishProcedure ConfirmarDespedir
+
+            Procedure OnClick
+                // Antes de despedir se pide confirmacion al usuario
+                Send ShowYesNo (Self) (RefProc(ConfirmarDespedir)) "¿Seguro que quieres dejar a este entrenador sin equipo?" "Despedir"
+            End_Procedure
+        End_Object
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
@@ -137,7 +171,7 @@ Object oZoomEntrenador is a cWebView
 
     Procedure SetActionButtons
         tWebNavigateData NavigateData
-        Boolean bHasRecord
+        Boolean bHasRecord bTieneEquipo
         Handle hoDD
 
         Get Server to hoDD
@@ -149,6 +183,7 @@ Object oZoomEntrenador is a cWebView
         WebSet pbRender of oSaveBtn to False
         WebSet pbRender of oCancelChangesBtn to False
         WebSet pbRender of oDeleteBtn to False
+        WebSet pbRender of oDespedirBtn to False
 
         If (NavigateData.bReadOnly) Begin
             WebSet pbRender of oEditBtn to True
@@ -157,6 +192,10 @@ Object oZoomEntrenador is a cWebView
             WebSet pbRender of oSaveBtn to True
             WebSet pbRender of oCancelChangesBtn to True
             WebSet pbRender of oDeleteBtn to bHasRecord
+
+            // "Despedir" solo aparece al editar un entrenador que tiene equipo
+            Get HasRecord of oequipo_DD to bTieneEquipo
+            WebSet pbRender of oDespedirBtn to (bHasRecord and bTieneEquipo)
         End
     End_Procedure
 

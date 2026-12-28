@@ -1,7 +1,16 @@
 ﻿Use DataDict.pkg
 
 Open entrenador
+Open CodeMast
 Open equipo
+
+// Sprint 4 - Validacion: tabla de validacion de nacionalidades.
+// Lee de CodeMast los valores de tipo NACION (codigo corto + nombre completo).
+// Allow_Blank_State permite dejar la nacionalidad vacia, igual que en MySQL.
+Object Entrenador_Nacionalidad_VT is a CodeValidationTable
+    Set Type_Value to "NACION"
+    Set Allow_Blank_State to True
+End_Object
 
 Class Entrenador_DataDictionary is a DataDictionary
     
@@ -18,6 +27,60 @@ Class Entrenador_DataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+        // Sprint 4 - Construccion de la clase
+
+        // Clave primaria protegida: una vez guardado el registro, su ID no se puede cambiar
+        Set Key_Field_State Field entrenador.ID to True
+
+        // Nombre y apellido: se pueden escribir al crear, pero no modificar despues.
+        // NOPUT, NOENTER y DISPLAYONLY tambien bloquean el campo al crear un registro
+        // nuevo; SKIPFOUND solo lo bloquea cuando el registro ya existe
+        Set Field_Option Field entrenador.Nombre DD_SKIPFOUND to True
+        Set Field_Option Field entrenador.Apellido DD_SKIPFOUND to True
+
+        // La nacionalidad solo puede tomar valores de la lista NACION
+        Set Field_Value_Table Field entrenador.Nacionalidad to Entrenador_Nacionalidad_VT
+
+        // Campos obligatorios: son NOT NULL en la base de datos
+        Set Field_Option Field entrenador.Nombre DD_REQUIRED to True
+        Set Field_Option Field entrenador.Apellido DD_REQUIRED to True
+
+    End_Procedure
+
+    // Sprint 4 - Construccion de la clase: control de seguridad al guardar.
+    // Ademas de SKIPFOUND, se comprueba al guardar: si el registro ya existia y se ha
+    // cambiado el nombre o el apellido, se cancela el guardado con un mensaje.
+    // Asi el dato queda protegido aunque la pantalla llegue a dejar escribir en el campo.
+    Function Validate_Save Returns Integer
+        Integer iRetVal
+        Boolean bCambioNombre bCambioApellido
+
+        Forward Get Validate_Save to iRetVal
+        If (iRetVal <> 0) Function_Return iRetVal
+
+        If (HasRecord(Self)) Begin
+            Get Field_Changed_State Field entrenador.Nombre to bCambioNombre
+            Get Field_Changed_State Field entrenador.Apellido to bCambioApellido
+            If (bCambioNombre or bCambioApellido) Begin
+                Error DFERR_OPERATOR "El nombre y el apellido no se pueden modificar una vez guardado."
+                Function_Return 1
+            End
+        End
+
+        Function_Return 0
+    End_Function
+
+    // Sprint 4 - Null
+    // Si el entrenador no tiene equipo, DataFlex guarda un 0 en EquipoID, y MySQL lo
+    // rechaza porque no existe ningun equipo con ID 0 (la clave foranea falla).
+    // Save_Main_File es el ultimo paso del guardado (despues del attach), cuando
+    // los datos ya estan en el file buffer: justo antes de grabar se marca el
+    // campo como NULL. EquipoID es el campo numero 5 de la tabla entrenador.
+    Procedure Save_Main_File
+        If (entrenador.EquipoID = 0) Begin
+            Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+        End
+        Forward Send Save_Main_File
     End_Procedure
 
 End_Class
